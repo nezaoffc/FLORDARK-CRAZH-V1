@@ -1,0 +1,3058 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Flordark CRASH | Login & Dashboard</title>
+    <!-- LINK ORBITRON -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* 🎨 VARIABEL WARNA MERAH & HITAM */
+        :root {
+            --primary-red: #ff3333;
+            --primary-red-dark: #cc0000;
+            --primary-red-light: #ff6666;
+            --primary-red-glow: rgba(255, 51, 51, 0.5);
+            --text-color: #f0f0f0;
+            --dark-bg: #0a0a0a;
+            --input-bg: rgba(26, 26, 26, 0.9);
+            --box-shadow-red: 0 0 10px var(--primary-red), 0 0 20px rgba(255, 51, 51, 0.5);
+            --card-bg: rgba(21, 21, 21, 0.95);
+            --error-red: #ff1a1a;
+            --success-green: #33cc33;
+            --telegram-blue: #0088cc;
+            --header-bg: #111111;
+            --tool-green: #33cc33;
+            --tool-cyan: #33cccc;
+        }
+
+        /* RESET & DASAR */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            font-family: 'Orbitron', monospace;
+            color: var(--text-color);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+            touch-action: manipulation;
+        }
+
+        /* PARTIKEL BACKGROUND */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* LAYOUT UTAMA */
+        #loginSection {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            background-color: var(--dark-bg);
+        }
+
+        #dashboardSection {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            display: none;
+            background-color: var(--dark-bg);
+        }
+
+        /* LOADING SCREEN */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-logo {
+            width: 85vw;
+            height: 35vw;
+            max-width: 300px;
+            max-height: 125px;
+            margin-bottom: 8vw;
+            border: 3px solid var(--primary-red);
+            box-shadow: 0 0 20px var(--primary-red);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+        }
+
+        .loading-logo::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 51, 51, 0.4), transparent);
+            animation: loadingShine 2s infinite;
+            z-index: 2;
+        }
+
+        .loading-logo video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: relative;
+            z-index: 1;
+        }
+
+        .loading-text {
+            font-size: 5vw;
+            color: var(--primary-red);
+            text-shadow: 0 0 10px var(--primary-red);
+            margin-top: 5vw;
+            letter-spacing: 1px;
+            animation: pulse 1.5s infinite;
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        @media (min-width: 768px) {
+            .loading-text {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* ============ LOGIN SECTION ============ */
+        .login-container {
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 8vw 6vw;
+            border: 2px solid rgba(255, 51, 51, 0.4);
+            box-shadow: 0 0 40px rgba(255, 51, 51, 0.5);
+            animation: fadeIn 0.8s ease-out;
+            width: 100%;
+            max-width: 450px;
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Hide scrollbar */
+        .login-card::-webkit-scrollbar {
+            display: none;
+        }
+        .login-card {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 6vw;
+        }
+
+        .login-logo {
+            width: 80vw;
+            height: 33vw;
+            max-width: 280px;
+            max-height: 115px;
+            margin: 0 auto 5vw;
+            border: 3px solid var(--primary-red);
+            box-shadow: 0 0 25px var(--primary-red);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px;
+        }
+
+        .login-logo video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .login-title {
+            font-size: 7vw;
+            font-weight: 800;
+            color: var(--text-color);
+            text-shadow: 0 0 15px var(--primary-red);
+            letter-spacing: 1px;
+            margin-bottom: 1vw;
+        }
+
+        .login-subtitle {
+            font-size: 3.5vw;
+            color: #aaa;
+            letter-spacing: 1px;
+        }
+
+        @media (min-width: 768px) {
+            .login-title {
+                font-size: 2rem;
+            }
+            .login-subtitle {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* SECURITY BADGE */
+        .security-badge {
+            background: rgba(255, 51, 51, 0.15);
+            border: 1px solid rgba(255, 51, 51, 0.4);
+            border-radius: 10px;
+            padding: 3.5vw;
+            margin-bottom: 5vw;
+            text-align: center;
+            font-size: 3.5vw;
+            color: #ff6666;
+        }
+
+        .security-badge i {
+            color: var(--primary-red);
+            margin-right: 2vw;
+        }
+
+        @media (min-width: 768px) {
+            .security-badge {
+                font-size: 0.85rem;
+                padding: 12px;
+            }
+        }
+
+        /* INPUT FORM */
+        .input-group {
+            margin-bottom: 5vw;
+        }
+
+        .input-label {
+            display: flex;
+            align-items: center;
+            font-size: 4vw;
+            color: var(--primary-red);
+            margin-bottom: 2vw;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .input-label i {
+            margin-right: 3vw;
+            font-size: 5vw;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 5vw;
+            background-color: var(--input-bg);
+            border: 2px solid rgba(255, 51, 51, 0.3);
+            border-radius: 12px;
+            color: var(--text-color);
+            font-family: 'Orbitron', monospace;
+            font-size: 4.5vw;
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.6);
+        }
+
+        .input-field::placeholder {
+            color: #666;
+            font-size: 4vw;
+        }
+
+        @media (min-width: 768px) {
+            .input-label {
+                font-size: 0.9rem;
+            }
+            .input-field {
+                padding: 15px;
+                font-size: 1rem;
+            }
+            .input-field::placeholder {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* VALIDATION INDICATOR */
+        .validation-indicator {
+            display: flex;
+            align-items: center;
+            margin-top: 2vw;
+            font-size: 3.2vw;
+            opacity: 0.8;
+        }
+
+        .validation-indicator i {
+            margin-right: 2vw;
+            font-size: 4vw;
+        }
+
+        @media (min-width: 768px) {
+            .validation-indicator {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* ATTEMPT COUNTER */
+        .attempt-counter {
+            text-align: center;
+            margin: 4vw 0;
+            font-size: 4vw;
+            color: #ff6666;
+            font-weight: 600;
+        }
+
+        .attempt-counter .count {
+            color: var(--primary-red);
+            font-weight: 800;
+            font-size: 5vw;
+        }
+
+        @media (min-width: 768px) {
+            .attempt-counter {
+                font-size: 0.9rem;
+            }
+            .attempt-counter .count {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* BUTTON UTAMA */
+        .login-button {
+            width: 100%;
+            padding: 5vw;
+            background: linear-gradient(45deg, var(--primary-red-dark), var(--primary-red));
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-family: 'Orbitron', monospace;
+            font-size: 4.5vw;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-top: 2vw;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.5);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .login-button:active {
+            transform: scale(0.98);
+            background: linear-gradient(45deg, var(--primary-red), var(--primary-red-dark));
+        }
+
+        .login-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: linear-gradient(45deg, #666, #888);
+        }
+
+        /* BUTTON TELEGRAM */
+        .telegram-button {
+            width: 100%;
+            padding: 5vw;
+            background: linear-gradient(45deg, var(--telegram-blue), #24a1de);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-family: 'Orbitron', monospace;
+            font-size: 4.2vw;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-top: 3vw;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 15px rgba(0, 136, 204, 0.5);
+            touch-action: manipulation;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3vw;
+        }
+
+        .telegram-button:active {
+            transform: scale(0.98);
+            background: linear-gradient(45deg, #24a1de, var(--telegram-blue));
+        }
+
+        @media (min-width: 768px) {
+            .login-button {
+                padding: 18px;
+                font-size: 1rem;
+            }
+            .telegram-button {
+                padding: 16px;
+                font-size: 0.95rem;
+            }
+        }
+
+        /* BUTTON GROUP */
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3vw;
+            margin-top: 6vw;
+        }
+
+        /* ERROR & SUCCESS MESSAGE */
+        .error-message, .success-message {
+            border-radius: 12px;
+            padding: 4vw;
+            margin-top: 4vw;
+            font-size: 3.8vw;
+            display: none;
+            text-align: center;
+            animation: shake 0.5s ease;
+        }
+
+        .error-message {
+            background-color: rgba(255, 26, 26, 0.2);
+            border: 1px solid rgba(255, 26, 26, 0.4);
+            color: #ff6666;
+        }
+
+        .success-message {
+            background-color: rgba(51, 204, 51, 0.2);
+            border: 1px solid rgba(51, 204, 51, 0.4);
+            color: #66ff66;
+        }
+
+        .error-message.show, .success-message.show {
+            display: block;
+        }
+
+        @media (min-width: 768px) {
+            .error-message, .success-message {
+                padding: 14px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* LOCKOUT SCREEN */
+        .lockout-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.98);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            text-align: center;
+            padding: 8vw;
+        }
+
+        .lockout-screen.active {
+            display: flex;
+        }
+
+        .lockout-icon {
+            font-size: 15vw;
+            color: var(--error-red);
+            margin-bottom: 8vw;
+            animation: pulse 1s infinite;
+        }
+
+        .lockout-timer {
+            font-size: 10vw;
+            color: var(--primary-red);
+            margin: 6vw 0;
+            font-weight: 800;
+            text-shadow: 0 0 10px var(--primary-red);
+        }
+
+        .lockout-message {
+            color: #aaa;
+            font-size: 4vw;
+            line-height: 1.5;
+            margin-bottom: 8vw;
+        }
+
+        @media (min-width: 768px) {
+            .lockout-icon {
+                font-size: 5rem;
+            }
+            .lockout-timer {
+                font-size: 3rem;
+            }
+            .lockout-message {
+                font-size: 1rem;
+            }
+        }
+
+        /* FOOTER */
+        .login-footer {
+            text-align: center;
+            margin-top: 8vw;
+            font-size: 3.2vw;
+            color: #666;
+        }
+
+        .login-footer a {
+            color: var(--primary-red);
+            text-decoration: none;
+        }
+
+        @media (min-width: 768px) {
+            .login-footer {
+                font-size: 0.8rem;
+                margin-top: 25px;
+            }
+        }
+
+        /* ============ DASHBOARD SECTION ============ */
+        /* MAIN APP */
+        .main-app {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            flex-grow: 1;
+            background-color: #000;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* HEADER */
+        .app-header {
+            width: 100%;
+            max-width: 500px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #000;
+            position: fixed;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 51, 51, 0.2);
+        }
+
+        .header-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            text-shadow: 0 0 5px var(--primary-red);
+            font-family: 'Orbitron', monospace;
+        }
+        .header-icon {
+            font-size: 1.5rem;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .header-icon:hover {
+            color: var(--primary-red);
+        }
+        .profile-icon {
+            color: var(--primary-red);
+            text-shadow: 0 0 5px var(--primary-red);
+        }
+
+        /* KONTEN UTAMA */
+        .content-wrapper {
+            padding-top: 60px;
+            padding-bottom: 70px;
+            min-height: calc(100vh - 130px);
+        }
+
+        .content-area {
+            padding: 0 20px 20px 20px;
+            display: none;
+            min-height: calc(100vh - 130px);
+        }
+        .content-area.active {
+            display: block;
+        }
+
+        /* KOMPONEN UMUM */
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--text-color);
+            font-family: 'Orbitron', monospace;
+        }
+        .section-title i {
+            color: var(--primary-red);
+            margin-right: 10px;
+        }
+
+        /* HOME VIEW */
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .logo-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            cursor: default;
+            border: 3px solid var(--primary-red);
+            box-shadow: 0 0 15px 2px rgba(255, 51, 51, 0.7);
+        }
+
+        .logo-content {
+            display: none;
+        }
+
+        #homeView .id-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-color);
+            text-shadow: 0 0 5px var(--primary-red);
+            margin-bottom: 5px;
+            cursor: default;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .role-info {
+            font-size: 0.8rem;
+            color: #ccc;
+            letter-spacing: 1px;
+            font-family: 'Orbitron', monospace;
+        }
+        .role-info .highlight {
+            color: var(--primary-red);
+            font-weight: 600;
+        }
+
+        /* INPUT FORM */
+        .input-title {
+            font-size: 0.9rem;
+            color: var(--primary-red);
+            font-weight: 500;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            font-family: 'Orbitron', monospace;
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        .input-group .icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-red);
+            font-size: 1.2rem;
+        }
+        .bug-input, .bug-select {
+            width: 100%;
+            padding: 15px 15px 15px 50px;
+            border: 1px solid rgba(255, 51, 51, 0.3);
+            border-radius: 12px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        .bug-input::placeholder {
+            color: #888;
+        }
+        .bug-select {
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+        .select-group {
+            position: relative;
+        }
+        .select-group .arrow-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            pointer-events: none;
+        }
+        .submit-button, .redeem-button {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            background-color: var(--primary-red);
+            border: none;
+            border-radius: 12px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            box-shadow: var(--box-shadow-red);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            transition: background-color 0.3s;
+        }
+        .submit-button:hover {
+            background-color: var(--primary-red-dark);
+        }
+
+        /* WALLET VIEW */
+        .account-card-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-bottom: 20px;
+        }
+        .account-info-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px rgba(255, 51, 51, 0.5);
+            font-family: 'Orbitron', monospace;
+        }
+        .account-info-card {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 51, 51, 0.2);
+        }
+        .account-info-card i {
+            font-size: 1.3rem;
+            color: var(--primary-red);
+            margin-right: 15px;
+        }
+        .account-info-card .label {
+            font-size: 0.9rem;
+            color: #ccc;
+            width: 100px;
+            font-weight: 500;
+            font-family: 'Orbitron', monospace;
+        }
+        .account-info-card .value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-color);
+            flex-grow: 1;
+            text-align: right;
+            font-family: 'Orbitron', monospace;
+        }
+        .account-info-card .value.role {
+            color: var(--tool-green);
+        }
+        .account-info-card .value.expired {
+            color: var(--primary-red);
+        }
+        .account-info-card .value.expiry-time {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--primary-red);
+            font-family: 'Orbitron', monospace;
+        }
+
+        .kinong-banner {
+            width: 100%;
+            height: 150px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 800;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+            overflow: hidden;
+        }
+
+        .feature-release-card {
+            background-color: #1a1a1a;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(255, 51, 51, 0.3);
+            border: 1px solid rgba(255, 51, 51, 0.1);
+        }
+
+        .glass-blue-channel {
+            background: rgba(255, 51, 51, 0.1);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 51, 51, 0.4);
+            box-shadow: 0 4px 20px rgba(255, 51, 51, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s;
+        }
+        .glass-blue-channel:hover {
+            transform: scale(1.02);
+        }
+        .glass-blue-channel .title {
+            color: var(--primary-red) !important;
+            text-shadow: 0 0 5px rgba(255, 51, 51, 0.7);
+        }
+
+        .feature-release-card .title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Orbitron', monospace;
+        }
+        .feature-release-card .message {
+            font-size: 0.8rem;
+            color: #ccc;
+            font-family: 'Orbitron', monospace;
+        }
+
+        /* TOOLS VIEW */
+        .tools-title-header {
+            text-align: center;
+            margin: 20px 0 40px 0;
+            color: var(--text-color);
+        }
+        .tools-title-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-color);
+            text-shadow: 0 0 5px var(--primary-red);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Orbitron', monospace;
+        }
+        .tools-title-header h2 i {
+            color: var(--primary-red);
+        }
+        .tools-title-header p {
+            font-size: 0.7rem;
+            color: #aaa;
+            font-weight: 400;
+            font-family: 'Orbitron', monospace;
+        }
+
+        #toolsView .tools-grid {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .single-tool-block {
+            width: 100%;
+            background: rgba(255, 51, 51, 0.1);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 51, 51, 0.5);
+            transition: transform 0.2s;
+        }
+        .single-tool-block:hover {
+            transform: scale(1.02);
+        }
+        .single-tool-block .icon {
+            font-size: 3rem;
+            color: var(--primary-red);
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px var(--primary-red);
+        }
+        .single-tool-block h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 5px;
+            font-family: 'Orbitron', monospace;
+        }
+        .single-tool-block p {
+            font-size: 0.9rem;
+            color: #ccc;
+            font-family: 'Orbitron', monospace;
+        }
+
+        /* FOOTER NAVIGASI */
+        .bottom-navbar {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            background-color: var(--header-bg);
+            border-top: 1px solid rgba(255, 51, 51, 0.2);
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: #888;
+            font-size: 0.7rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            font-family: 'Orbitron', monospace;
+        }
+        .nav-item i {
+            font-size: 1.4rem;
+        }
+        .nav-item.active {
+            color: var(--primary-red);
+        }
+
+        /* MODAL UMUM */
+        .custom-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            display: none;
+        }
+
+        .custom-modal-content {
+            width: 90%;
+            max-width: 320px;
+            background-color: var(--dark-bg);
+            border: 1px solid rgba(255, 51, 51, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            padding: 25px;
+            font-family: 'Orbitron', monospace;
+            color: var(--text-color);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* HISTORY MODAL */
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.85rem;
+            font-family: 'Orbitron', monospace;
+        }
+
+        /* ACCOUNT INFO MODAL */
+        #accountInfoModal .custom-modal-content {
+            text-align: left;
+            padding: 20px 30px;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.5);
+            max-width: 350px;
+        }
+        #accountInfoModal .modal-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-red);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            text-shadow: none;
+            font-family: 'Orbitron', monospace;
+        }
+        #accountInfoModal .info-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #ccc;
+            font-family: 'Orbitron', monospace;
+        }
+        #accountInfoModal .info-icon {
+            color: var(--primary-red);
+            font-size: 1.2rem;
+            width: 30px;
+            text-align: center;
+        }
+        #accountInfoModal .info-label {
+            width: 80px;
+            font-weight: 500;
+        }
+        #accountInfoModal .info-value {
+            font-weight: 700;
+            color: var(--text-color);
+        }
+        #accountInfoModal .info-value.role {
+            color: var(--tool-green);
+        }
+
+        /* MODAL BUTTONS */
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            width: 100%;
+        }
+        .modal-buttons.double {
+            justify-content: space-between;
+        }
+        .modal-btn {
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            width: auto;
+            min-width: 100px;
+            max-width: 150px;
+            transition: background-color 0.2s;
+        }
+        .modal-buttons.double .modal-btn {
+            width: 50%;
+            max-width: none;
+        }
+        .modal-btn.primary {
+            background-color: var(--primary-red);
+            color: white;
+            box-shadow: 0 0 5px rgba(255, 51, 51, 0.5);
+        }
+        .modal-btn.secondary {
+            background-color: #333;
+            color: #ccc;
+        }
+        .modal-btn.primary:hover {
+            background-color: var(--primary-red-dark);
+        }
+
+        /* BUG SELECTION MODAL */
+        #bugSelectionModal .custom-modal-content {
+            max-width: 350px;
+        }
+        .modal-bug-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 15px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: background-color 0.2s;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            width: 100%;
+            text-align: left;
+            font-family: 'Orbitron', monospace;
+        }
+        .modal-bug-item:first-child {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .modal-bug-item:hover,
+        .modal-bug-item:focus {
+            background-color: var(--input-bg);
+            outline: none;
+        }
+        .modal-bug-item i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+            color: var(--primary-red);
+            font-size: 1.1rem;
+        }
+
+        /* BOTTOM SHEET */
+        .bottom-sheet-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2500;
+            display: none;
+            justify-content: center;
+            align-items: flex-end;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .bottom-sheet-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+        .bottom-sheet {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--dark-bg);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            color: var(--text-color);
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.5);
+            transform: translateY(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        .bottom-sheet-overlay.active .bottom-sheet {
+            transform: translateY(0);
+        }
+        .bottom-sheet-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--input-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .bottom-sheet-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-color);
+            text-shadow: 0 0 2px rgba(255, 255, 255, 0.3);
+            font-family: 'Orbitron', monospace;
+        }
+        .bottom-sheet-header .close-sheet-btn {
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--text-color);
+            transition: color 0.2s;
+        }
+        .bottom-sheet-header .close-sheet-btn:hover {
+            color: var(--primary-red);
+        }
+        .bottom-sheet-content {
+            padding: 10px 0;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        .bottom-sheet-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: background-color 0.2s;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'Orbitron', monospace;
+        }
+        .bottom-sheet-item:hover,
+        .bottom-sheet-item:focus {
+            background-color: var(--input-bg);
+            outline: none;
+        }
+        .bottom-sheet-item i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+            color: var(--primary-red);
+            font-size: 1.1rem;
+        }
+
+        /* DRAWER MENU */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1500;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .drawer-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 75%;
+            max-width: 300px;
+            height: 100%;
+            background-color: var(--header-bg);
+            z-index: 2000;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+        .drawer-menu.open {
+            transform: translateX(0);
+        }
+        .drawer-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+        .drawer-header {
+            padding: 20px;
+            background-color: var(--primary-red);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            font-family: 'Orbitron', monospace;
+        }
+        .drawer-dev-info {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            font-size: 0.85rem;
+            color: #ccc;
+            font-family: 'Orbitron', monospace;
+        }
+        .drawer-dev-info i {
+            margin-right: 10px;
+            color: #999;
+        }
+        .drawer-dev-info .highlight-dev {
+            color: var(--primary-red);
+            font-weight: 600;
+        }
+        .drawer-content hr {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 0 0 10px 0;
+        }
+        .drawer-content {
+            padding: 10px 0;
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .drawer-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+            font-family: 'Orbitron', monospace;
+        }
+        .drawer-item i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+            color: #888;
+            font-size: 1.2rem;
+        }
+        .drawer-item:hover, .drawer-item.active {
+            background-color: rgba(255, 51, 51, 0.1);
+            color: var(--primary-red);
+        }
+        .drawer-item.active i {
+            color: var(--primary-red);
+        }
+        .logout-item {
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--primary-red);
+        }
+
+        /* PROFILE WHATSAPP STYLE */
+        .profile-background {
+            width: 100%;
+            height: 100px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            border-radius: 0;
+            margin-bottom: 20px;
+        }
+
+        #homeView .logo-circle {
+            width: 120px;
+            height: 120px;
+            margin-top: -70px;
+            border: 3px solid var(--primary-red);
+            box-shadow: 0 0 15px 2px rgba(255, 51, 51, 0.7);
+            background-image: url('https://i.ibb.co/ySgYJ3n/alvaro-logo.jpg');
+        }
+
+        #homeView .profile-section {
+            margin: 5px 0 30px 0;
+        }
+
+        #homeView .id-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            color: white;
+            text-shadow: 0 0 5px var(--primary-red);
+        }
+
+        .role-exp-container {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .role-tag, .exp-tag {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .role-tag {
+            background: var(--primary-red);
+            color: white;
+            box-shadow: 0 0 8px rgba(255, 51, 51, 0.5);
+        }
+
+        .exp-tag {
+            background: #2c2c2c;
+            color: #eee;
+            border: 1px solid #444;
+        }
+
+        .form-section {
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        #homeView .form-section .input-title {
+            font-size: 1.0rem;
+            color: #fff;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: none;
+            display: flex;
+            align-items: center;
+        }
+        #homeView .form-section .input-title i {
+            color: var(--primary-red);
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+        #homeView .form-section .bug-input,
+        #homeView .form-section .bug-select {
+            border: 1px solid #555;
+            background-color: #111;
+            padding-left: 15px;
+        }
+        #homeView .form-section .input-group .icon {
+            display: none;
+        }
+
+        .static-select-wrapper {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .static-select {
+            width: 100%;
+            padding: 15px 15px;
+            border: 1px solid #555;
+            border-radius: 12px;
+            background-color: #111;
+            color: var(--text-color);
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .static-select span:last-child {
+            color: #888;
+        }
+
+        #homeView .submit-button {
+            background: linear-gradient(to right, var(--primary-red), var(--primary-red-dark));
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.7);
+            margin-top: 20px;
+        }
+
+        /* PROFILE BANNER CUSTOM */
+        .profile-banner-custom {
+            width: 100%;
+            padding-top: 31.25%;
+            height: 0;
+            background-color: #1a1a1a;
+            border-radius: 15px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.5);
+            border: 1px solid rgba(255, 51, 51, 0.3);
+        }
+
+        .profile-banner-custom .banner-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://raw.githubusercontent.com/obet24077/dat4/main/uploads/109b37-1764766579465.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 0 5px #000;
+            padding: 10px;
+        }
+
+        /* MUSIC PLAYER - MERAH */
+        .music-player {
+            position: relative;
+            width: 100%;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 20px;
+            background: radial-gradient(circle at 20% 80%, rgba(255, 51, 51, 0.25), rgba(0, 0, 0, 0.9));
+            border: 1px solid rgba(255, 51, 51, 0.4);
+            box-shadow: 0 0 25px rgba(255, 51, 51, 0.3), inset 0 0 15px rgba(255, 51, 51, 0.2);
+            overflow: hidden;
+            text-align: center;
+            color: var(--text-color);
+        }
+
+        .music-player::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 51, 51, 0.4), transparent 30%);
+            animation: rotateGlow 5s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .music-player audio {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 40px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.5);
+            outline: none;
+        }
+
+        .music-wave {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 12px;
+            gap: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .music-wave span {
+            display: block;
+            width: 5px;
+            height: 15px;
+            background: var(--primary-red);
+            border-radius: 10px;
+            animation: waveAnim 1s ease-in-out infinite;
+            box-shadow: 0 0 10px var(--primary-red);
+        }
+
+        .music-wave span:nth-child(2) { animation-delay: 0.2s; }
+        .music-wave span:nth-child(3) { animation-delay: 0.4s; }
+        .music-wave span:nth-child(4) { animation-delay: 0.6s; }
+        .music-wave span:nth-child(5) { animation-delay: 0.8s; }
+
+        @keyframes waveAnim {
+            0%, 100% { transform: scaleY(1); opacity: 0.7; }
+            50% { transform: scaleY(2.5); opacity: 1; }
+        }
+
+        /* FIX UNTUK SCROLL */
+        html, body {
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        .content-area {
+            overflow-y: auto;
+            overflow-x: hidden;
+            max-height: calc(100vh - 130px);
+        }
+
+        /* ANIMATIONS */
+        @keyframes loadingShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        /* RESPONSIVE FIXES */
+        @media (max-height: 700px) {
+            .login-card {
+                padding: 5vw 6vw;
+                max-height: 85vh;
+            }
+            
+            .login-logo {
+                margin-bottom: 4vw;
+                height: 30vw;
+            }
+            
+            .security-badge {
+                margin-bottom: 4vw;
+                padding: 3vw;
+            }
+            
+            .input-group {
+                margin-bottom: 4vw;
+            }
+            
+            .button-group {
+                margin-top: 4vw;
+            }
+        }
+
+        /* IOS SAFARI FIX */
+        @supports (-webkit-touch-callout: none) {
+            body {
+                height: -webkit-fill-available;
+            }
+            
+            .login-container {
+                height: -webkit-fill-available;
+            }
+        }
+    </style>
+    
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+</head>
+<body>
+    <!-- LOADING SCREEN -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo">
+            <video autoplay muted loop playsinline>
+                <source src="https://raw.githubusercontent.com/obet24077/dat4/main/uploads/d2af6e-1764765907331.mp4" type="video/mp4">
+                <img src="https://raw.githubusercontent.com/obet24077/dat4/main/uploads/109b37-1764766579465.jpg" alt="Flordark Loading">
+            </video>
+        </div>
+        <div class="loading-text" id="loadingText">
+            MEMUAT SISTEM
+        </div>
+    </div>
+
+    <!-- LOGIN SECTION -->
+    <div id="loginSection">
+        <!-- LOCKOUT SCREEN -->
+        <div class="lockout-screen" id="lockoutScreen">
+            <div class="lockout-icon">
+                <i class="fas fa-ban"></i>
+            </div>
+            <h2 style="color: var(--error-red); margin-bottom: 4vw; font-size: 5vw;">TERKUNCI NIH WKWK!</h2>
+            <div class="lockout-timer" id="lockoutTimer">30</div>
+            <p class="lockout-message">
+                Gausah terlalu dipaksa kan bego
+            </p>
+            <button class="telegram-button" onclick="openTelegram()" style="width: 80%;">
+                <i class="fab fa-telegram"></i> HUBUNGI OWNER UNTUK MEMBELI AKSES
+            </button>
+        </div>
+
+        <!-- PARTIKEL BACKGROUND -->
+        <div id="particles-js"></div>
+
+        <!-- LOGIN FORM -->
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="login-logo">
+                        <video autoplay muted loop playsinline>
+                            <source src="https://raw.githubusercontent.com/obet24077/dat4/main/uploads/d2af6e-1764765907331.mp4" type="video/mp4">
+                            <img src="https://raw.githubusercontent.com/obet24077/dat4/main/uploads/109b37-1764766579465.jpg" alt="Flordark Logo">
+                        </video>
+                    </div>
+                    <h1 class="login-title">FLORDARK CRAZH</h1>
+                    <p class="login-subtitle">HI WELCOME BACK!</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label class="input-label">
+                            <i class="fas fa-user-secret"></i> USERNAME
+                        </label>
+                        <input type="text" id="username" class="input-field" 
+                               placeholder="YOU USERNAME" 
+                               required 
+                               autocomplete="off"
+                               autocorrect="off"
+                               autocapitalize="off"
+                               spellcheck="false">
+                        <div class="validation-indicator invalid">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">
+                            <i class="fas fa-key"></i> PASSWORD
+                        </label>
+                        <input type="password" id="password" class="input-field" 
+                               placeholder="YOUR PASSWORD" 
+                               required
+                               autocomplete="off">
+                        <div class="validation-indicator invalid">
+                        </div>
+                    </div>
+
+                    <div class="attempt-counter">
+                        COBA: <span class="count" id="attemptCount">0</span>/3
+                    </div>
+
+                    <div class="error-message" id="errorMessage">
+                        <i class="fas fa-exclamation-triangle"></i> Salah!
+                    </div>
+
+                    <div class="success-message" id="successMessage">
+                        <i class="fas fa-check-circle"></i> Berhasil!
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="login-button" id="loginButton">
+                            <i class="fas fa-sign-in-alt"></i> LOGIN
+                        </button>
+
+                        <button type="button" class="telegram-button" onclick="openTelegram()" id="telegramButton">
+                            <i class="fab fa-telegram"></i> BELI AKSES
+                        </button>
+                    </div>
+                </form>
+
+                <div class="login-footer">
+                    <p style="margin-top: 2vw; font-size: 2.8vw; color: #555;">
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD SECTION -->
+    <div id="dashboardSection">
+        <!-- Drawer Menu -->
+        <div id="drawerOverlay" class="drawer-overlay" onclick="closeDrawer()"></div>
+        <div id="drawerMenu" class="drawer-menu">
+            <div class="drawer-header">
+                <h3 class="drawer-title">FLORDARK CRASHER</h3>
+                <i class="fas fa-times close-drawer-btn" onclick="closeDrawer()"></i>
+            </div>
+            <div class="drawer-content">
+                <div class="drawer-dev-info">
+                    <i class="fas fa-code"></i>
+                    <span>Creator: <span class="highlight-dev">@achaaSukaDontol</span></span>
+                </div>
+                <hr>
+                <a href="#wallet" class="drawer-item" data-view="walletView" onclick="changeView(this); closeDrawer();">
+                    <i class="fas fa-home"></i> <span>Dashboard</span>
+                </a>
+                <a href="#home" class="drawer-item" data-view="homeView" onclick="changeView(this); closeDrawer();">
+                    <i class="fab fa-whatsapp"></i> <span>Bug Menu</span>
+                </a>
+                <a href="#tools" class="drawer-item" data-view="toolsView" onclick="changeView(this); closeDrawer();">
+                    <i class="fas fa-tools"></i> <span>Tools Menu</span>
+                </a>
+                <a href="#" class="drawer-item logout-item" onclick="handleLogout(); closeDrawer();">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main App Content -->
+        <div class="main-app" id="mainApp">
+            <!-- Modals -->
+            <div id="customAlertDialog" class="custom-modal-overlay" onclick="closeModal('customAlertDialog')">
+                <div class="custom-modal-content" onclick="event.stopPropagation()"></div>
+            </div>
+            
+            <div id="confirmActionModal" class="custom-modal-overlay" onclick="closeModal('confirmActionModal')">
+                <div class="custom-modal-content" onclick="event.stopPropagation()">
+                    <i class="fas fa-question-circle modal-icon info"></i>
+                    <h3 class="modal-title">Konfirmasi Aksi</h3>
+                    <p class="modal-message" id="confirmMessage"></p>
+                    <div class="modal-buttons double">
+                        <button class="modal-btn secondary" onclick="handleConfirmation(false)">BATAL</button>
+                        <button class="modal-btn primary" onclick="handleConfirmation(true)">OKE</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="accountInfoModal" class="custom-modal-overlay" onclick="closeModal('accountInfoModal')">
+                <div class="custom-modal-content" onclick="event.stopPropagation()"></div>
+            </div>
+
+            <div id="bugSelectionModal" class="custom-modal-overlay" onclick="closeModal('bugSelectionModal')">
+                <div class="custom-modal-content" onclick="event.stopPropagation()">
+                    <h3 class="modal-title" style="color: var(--primary-red); margin-bottom: 20px;">
+                        <i class="fas fa-bug"></i> Pilih Jenis Bug
+                    </h3>
+                    <div id="bugOptionsContainerModal" style="width: 100%; max-height: 40vh; overflow-y: auto;"></div>
+                    <div class="modal-buttons" style="margin-top: 15px;">
+                        <button class="modal-btn secondary" onclick="closeModal('bugSelectionModal')">BATAL</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- App Header -->
+            <div class="app-header">
+                <i class="fas fa-bars header-icon" onclick="openDrawer()"></i>
+                <span class="header-title">Flordark CRASH</span>
+                <i class="fas fa-user-circle header-icon profile-icon" onclick="showAccountInfo()"></i>
+            </div>
+
+            <!-- Content Wrapper -->
+            <div class="content-wrapper">
+                <!-- Wallet View -->
+                <div id="walletView" class="content-area active">
+                    <div class="kinong-banner">
+                        <video autoplay muted loop playsinline style="width: 100%; height: 110%; object-fit: cover; border-radius: 15px;">
+                            <source src="https://raw.githubusercontent.com/obet24077/dat4/main/uploads/d2af6e-1764765907331.mp4" type="video/mp4">
+                            <img src="https://i.supaimg.com/3b9c2f4b-4148-4592-a987-c13870395191.gif" alt="Banner" style="width: 100%; height: 100%; object-fit: cover; border-radius: 15px;">
+                        </video>
+                    </div>
+                    
+                    <div class="feature-release-card">
+                        <div class="title"><i class="fas fa-bullhorn"></i> The New Udpate V1.0 🔥</div>
+                        <div class="message"> The latest update of the Flordark Application with a very cool theme Upadate to New.</div>
+                    </div>
+                    
+                    <h2 class="account-info-title"><i class="fas fa-user-circle"></i> Account Information</h2>
+
+                    <div class="account-card-group">
+                        <div class="account-info-card">
+                            <i class="fas fa-user"></i>
+                            <span class="label">Username:</span>
+                            <span class="value" id="infoUsername">2708</span>
+                        </div>
+                        
+                        <div class="account-info-card">
+                            <i class="fas fa-shield-alt"></i>
+                            <span class="label">Role:</span>
+                            <span class="value role" id="infoRole">MEMBER</span>
+                        </div>
+                        
+                        <div class="account-info-card">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span class="label">Expired:</span>
+                            <span class="value" id="infoExpired">2030-01-01</span> 
+                        </div>
+                        
+                        <div class="account-info-card">
+                            <i class="fas fa-paper-plane"></i>
+                            <span class="label">Sending:</span>
+                            <span class="value" id="infoBugSent">0</span>
+                        </div>
+                        
+                        <div class="account-info-card">
+                            <i class="fas fa-hdd"></i>
+                            <span class="label">Sender:</span>
+                            <span class="value" id="infoSenderCount">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-release-card glass-blue-channel" style="margin-top: 25px; cursor: pointer;" onclick="window.open('https://whatsapp.com/channel/0029VbAeB8wAojYyGtloEf3G', '_blank')">
+                        <div class="title" style="color: var(--primary-red);"><i class="fab fa-whatsApp-plane"></i> Channel Creator</div>
+                        <div class="message">Follow the WhatsApp channel for exciting information New Update happy.</div>
+                    </div>
+                    
+                    <h2 class="account-info-title" style="margin-top: 25px;"><i class="fas fa-server"></i> Server Status</h2>
+                    <div class="account-card-group">
+                        <div class="account-info-card">
+                            <i class="fas fa-network-wired"></i>
+                            <span class="label">Online:</span>
+                            <span class="value" id="infoPings">Not detected </span>
+                        </div>
+                        <div class="account-info-card">
+                            <i class="fas fa-thermometer-half"></i>
+                            <span class="label">Satus:</span>
+                            <span class="value" id="infoMemory">Server Online</span>
+                        </div>
+                    </div>
+                    
+                    <div class="music-player">
+                        <audio id="music" src="https://raw.githubusercontent.com/obet24077/dat4/main/uploads/cec328-1764765435957.mp3" controls></audio>
+                        <div class="music-wave">
+                            <span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Home View -->
+                <div id="homeView" class="content-area">
+                    <div class="profile-background"></div>
+
+                    <div class="profile-section">
+                        <div id="customLogoImageArea" class="logo-circle" 
+                             style="
+                                background-image: url('https://img1.pixhost.to/images/11035/672680618_upload.jpg');
+                                margin-top: -70px;
+                             ">
+                            <div class="logo-content" id="logoText">TRASFLOX</div>
+                        </div>
+                        
+                        <p class="id-number" id="customNameText">2708</p>
+                        
+                        <div class="role-exp-container">
+                            <div class="role-tag">MEMBER</div>
+                            <div class="exp-tag">Exp: 2030-01-01</div>
+                        </div>
+
+                        <div class="profile-banner-custom">
+                            <div class="banner-content">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="input-title">
+                            <i class="fas fa-mobile-alt"></i> Target Number
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="targetNumber" placeholder="Contoh : 628×××××" class="bug-input" value=""> 
+                        </div>
+                        
+                        <div class="input-title">
+                            <i class="fas fa-bug"></i> Type Bug
+                        </div>
+                        <div class="select-group input-group">
+                            <div class="static-select-wrapper">
+                                <div id="bugSelectButton" class="static-select" onclick="showBugSelectionModal()">
+                                    <span id="selectedBugName">TR DELAYUI</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="submit-button" onclick="confirmAndSendBug()">
+                            <i class="fas fa-paper-plane"></i> SEND BUG
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tools View -->
+                <div id="toolsView" class="content-area">
+                    <div class="tools-title-header">
+                        <h2><i class="fas fa-satellite-dish"></i> SENDER MANAGER</h2>
+                        <p>Kelola nomor sender Anda untuk pengiriman bug.</p>
+                    </div>
+
+                    <div class="form-section" style="margin-top: 20px;">
+                        <div class="input-title">
+                            <i class="fas fa-plus-circle"></i> Tambah Nomor Sender
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="newSenderNumber" placeholder="Masukan Nomor Sender (hanya angka)" class="bug-input" style="padding-left: 15px;">
+                        </div>
+
+                        <button class="submit-button" onclick="addSenderNumber()">
+                            <i class="fas fa-sign-in-alt"></i> TAMBAH SENDER
+                        </button>
+                    </div>
+                    
+                    <div class="tools-title-header" style="margin-top: 40px;">
+                        <h2><i class="fas fa-list-ul"></i> SENDER LIST</h2>
+                        <p>Daftar Nomor Sender Aktif (Max: 1)</p>
+                    </div>
+
+                    <div class="account-card-group" id="senderListContainer"></div>
+                    
+                    <div class="tools-title-header">
+                        <h2><i class="fas fa-download"></i> Music Audio</h2>
+                        <p>Listen to the music you like</p>
+                    </div>
+
+                    <div class="tools-grid">
+                        <div class="single-tool-block tiktok-downloader" data-tool="tiktok-downloader" 
+                             onclick="showAlert('Fitur Spotify Music sedang disiapkan untuk rilis di Versi 3.1-3.5!', 'Info', 'info', 'fas fa-info-circle')">
+                            <div class="icon"><i class="fab fa-spotify"></i></div>
+                            <h3>Spotify Music</h3>
+                            <p> Listen to music as you like</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-navbar">
+                <a href="#wallet" class="nav-item active" data-view="walletView" onclick="changeView(this)">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="#home" class="nav-item" data-view="homeView" onclick="changeView(this)">
+                    <i class="fab fa-whatsapp"></i>
+                    <span>WhatsApp</span> 
+                </a>
+                <a href="#tools" class="nav-item" data-view="toolsView" onclick="changeView(this)">
+                    <i class="fas fa-tools"></i>
+                    <span>Tools</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===========================================
+        // GLOBAL STATE MANAGEMENT
+        // ===========================================
+        const AppState = {
+            // Login State
+            loginAttempts: 0,
+            maxLoginAttempts: 3,
+            lockoutTime: 30,
+            isLocked: false,
+            lockoutUntil: null,
+            validCredentials: null,
+            
+            // Dashboard State
+            bugSendCount: 0,
+            maxBugPerCooldown: 5,
+            cooldownTimeSeconds: 5,
+            internalCooldownCount: 0,
+            cooldownEndTime: null,
+            senderData: null,
+            maxSenderCount: 1,
+            senderLifetimeMs: 24 * 60 * 60 * 1000,
+            userRole: 'member',
+            isAccountExpired: false,
+            
+            // UI State
+            currentView: 'walletView'
+        };
+
+        // ===========================================
+        // DOM ELEMENTS
+        // ===========================================
+        const elements = {
+            // Login Elements
+            loadingScreen: document.getElementById('loadingScreen'),
+            lockoutScreen: document.getElementById('lockoutScreen'),
+            lockoutTimer: document.getElementById('lockoutTimer'),
+            loginForm: document.getElementById('loginForm'),
+            username: document.getElementById('username'),
+            password: document.getElementById('password'),
+            loginButton: document.getElementById('loginButton'),
+            errorMessage: document.getElementById('errorMessage'),
+            successMessage: document.getElementById('successMessage'),
+            attemptCount: document.getElementById('attemptCount'),
+            loadingText: document.getElementById('loadingText'),
+            telegramButton: document.getElementById('telegramButton'),
+            
+            // Section Elements
+            loginSection: document.getElementById('loginSection'),
+            dashboardSection: document.getElementById('dashboardSection'),
+            
+            // Dashboard Elements
+            views: {
+                homeView: document.getElementById('homeView'), 
+                walletView: document.getElementById('walletView'), 
+                toolsView: document.getElementById('toolsView'),
+            },
+            navItems: document.querySelectorAll('.nav-item'),
+            customAlertDialog: document.getElementById('customAlertDialog'),
+            confirmActionModal: document.getElementById('confirmActionModal'),
+            accountInfoModal: document.getElementById('accountInfoModal'), 
+            bugSelectionModal: document.getElementById('bugSelectionModal'),
+            bugOptionsContainerModal: document.getElementById('bugOptionsContainerModal'),
+            selectedBugName: document.getElementById('selectedBugName'), 
+            targetNumberInput: document.getElementById('targetNumber'), 
+            confirmMessageElement: document.getElementById('confirmMessage'),
+            drawerMenu: document.getElementById('drawerMenu'),
+            drawerOverlay: document.getElementById('drawerOverlay'),
+            senderListContainer: document.getElementById('senderListContainer'),
+            infoSenderCount: document.getElementById('infoSenderCount'),
+            infoBugSent: document.getElementById('infoBugSent'),
+            infoUsername: document.getElementById('infoUsername'),
+            infoRole: document.getElementById('infoRole'),
+            infoExpired: document.getElementById('infoExpired')
+        };
+
+        // ===========================================
+        // BUG OPTIONS
+        // ===========================================
+        const BUG_OPTIONS = [
+            { name: "freeze-xdelay-1", icon: "fas fa-hourglass-half" },
+            { name: "freeze-xdelay-2", icon: "fas fa-hourglass-end" },
+            { name: "freeze-msg-1", icon: "fas fa-comment-slash" },
+            { name: "freeze-msg-2", icon: "fas fa-comment-slash" },
+            { name: "location-bug", icon: "fas fa-map-marker-alt" },
+            { name: "ui-killer", icon: "fas fa-skull-crossbones" },
+            { name: "loca-bugs", icon: "fas fa-globe-americas" },
+            { name: "ngeloc", icon: "fas fa-location-arrow" },
+            { name: "doc-bug", icon: "fas fa-file-alt" },
+            { name: "notif-kill", icon: "fas fa-bell-slash" },
+            { name: "storage-bomber", icon: "fas fa-hdd" },
+            { name: "notification-spam", icon: "fas fa-bell" },
+            { name: "ultra-blank", icon: "fas fa-ghost" },
+            { name: "forclose", icon: "fas fa-window-close" },
+            { name: "DelayAndro", icon: "fas fa-bug" },
+            { name: "DelayAndro2", icon: "fas fa-bug" },
+            { name: "FcIos", icon: "fab fa-apple" }, 
+            { name: "TrashLocIOS", icon: "fab fa-apple" },
+            { name: "XiosVirus", icon: "fas fa-virus" },
+        ];
+
+        // ===========================================
+        // UTILITY FUNCTIONS
+        // ===========================================
+        const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+        function showAlert(message, title, type, iconClass) {
+            const modalContent = elements.customAlertDialog.querySelector('.custom-modal-content');
+            modalContent.innerHTML = `
+                <i class="${iconClass} modal-icon ${type}"></i>
+                <h3 class="modal-title">${title}</h3>
+                <p class="modal-message">${message}</p>
+                <div class="modal-buttons"> 
+                    <button class="modal-btn primary" onclick="closeModal('customAlertDialog')">OK</button>
+                </div>
+            `;
+            elements.customAlertDialog.style.display = 'flex';
+            elements.customAlertDialog.onclick = (event) => { 
+                if (event.target === elements.customAlertDialog) closeModal('customAlertDialog'); 
+            };
+        }
+
+        function showConfirm(message, callback) {
+            if (AppState.isAccountExpired) {
+                showAlert("Aksi dibatalkan. Akun Anda telah expired.", "AKUN EXPIRED", "error", "fas fa-lock");
+                return;
+            }
+            elements.confirmMessageElement.innerHTML = message;
+            window.confirmCallback = callback;
+            elements.confirmActionModal.style.display = 'flex';
+        }
+
+        function handleConfirmation(result) {
+            if (window.confirmCallback) {
+                window.confirmCallback(result);
+            }
+            closeModal('confirmActionModal');
+            window.confirmCallback = null;
+        }
+
+        function closeModal(modalId) {
+            const modalElement = document.getElementById(modalId);
+            if (!modalElement) return;
+            
+            if (AppState.isAccountExpired) return;
+
+            modalElement.style.display = 'none';
+        }
+
+        // ===========================================
+        // LOGIN SYSTEM FUNCTIONS
+        // ===========================================
+        function openTelegram() {
+            const username = 'achaaSukaDontol';
+            const message = 'Halo kak acha, aku mau beli akses Flordark CRASH';
+            
+            const telegramUrl = `https://t.me/${username}`;
+            const telegramAppUrl = `tg://resolve?domain=${username}&text=${encodeURIComponent(message)}`;
+            
+            elements.telegramButton.innerHTML = '<i class="fab fa-telegram"></i> MEMBUKA...';
+            elements.telegramButton.style.opacity = '0.8';
+            
+            if (isMobile) {
+                window.location.href = telegramAppUrl;
+                
+                setTimeout(() => {
+                    if (!document.hidden) {
+                        window.location.href = telegramUrl;
+                    }
+                }, 1500);
+            } else {
+                window.open(telegramUrl, '_blank');
+            }
+            
+            setTimeout(() => {
+                elements.telegramButton.innerHTML = '<i class="fab fa-telegram"></i> BELI AKSES';
+                elements.telegramButton.style.opacity = '1';
+            }, 2000);
+        }
+
+        function initParticles() {
+            if (isMobile) {
+                particlesJS("particles-js", {
+                    particles: {
+                        number: { value: 60, density: { enable: true, value_area: 800 } },
+                        color: { value: "#ff3333" },
+                        shape: { type: "circle" },
+                        opacity: { value: 0.5, random: true },
+                        size: { value: 3, random: true },
+                        line_linked: { enable: false },
+                        move: {
+                            enable: true,
+                            speed: 2,
+                            direction: "none",
+                            random: true,
+                            straight: false,
+                            out_mode: "out",
+                            bounce: false
+                        }
+                    },
+                    interactivity: {
+                        detect_on: "canvas",
+                        events: {
+                            onhover: { enable: false },
+                            onclick: { enable: true, mode: "push" },
+                            resize: true
+                        }
+                    },
+                    retina_detect: true
+                });
+            } else {
+                particlesJS("particles-js", {
+                    particles: {
+                        number: { value: 100, density: { enable: true, value_area: 800 } },
+                        color: { value: "#ff3333" },
+                        shape: { type: "circle" },
+                        opacity: { value: 0.6, random: true },
+                        size: { value: 4, random: true },
+                        line_linked: {
+                            enable: true,
+                            distance: 150,
+                            color: "#ff3333",
+                            opacity: 0.3,
+                            width: 1
+                        },
+                        move: {
+                            enable: true,
+                            speed: 3,
+                            direction: "none",
+                            random: true,
+                            straight: false,
+                            out_mode: "out",
+                            bounce: false
+                        }
+                    },
+                    interactivity: {
+                        detect_on: "canvas",
+                        events: {
+                            onhover: { enable: true, mode: "repulse" },
+                            onclick: { enable: true, mode: "push" },
+                            resize: true
+                        }
+                    },
+                    retina_detect: true
+                });
+            }
+        }
+
+        function simulateLoading() {
+            const texts = ["MEMUAT...", "KONEKSI...", "SIAP..."];
+            let index = 0;
+            
+            const textInterval = setInterval(() => {
+                elements.loadingText.textContent = texts[index];
+                index = (index + 1) % texts.length;
+            }, 1000);
+            
+            setTimeout(() => {
+                checkUrlCredentials();
+            }, 500);
+            
+            setTimeout(() => {
+                clearInterval(textInterval);
+                elements.loadingScreen.classList.add('hidden');
+                
+                checkLockoutStatus();
+                setTimeout(initParticles, 300);
+                
+                setTimeout(() => {
+                    elements.username.focus();
+                }, 500);
+            }, 3000);
+        }
+
+        function checkUrlCredentials() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const telegramUser = urlParams.get('user');
+            const telegramPass = urlParams.get('pass');
+            
+            if (telegramUser && telegramPass) {
+                AppState.validCredentials = {
+                    username: telegramUser,
+                    password: telegramPass
+                };
+                
+                elements.username.value = telegramUser;
+                elements.password.value = telegramPass;
+            } else {
+                AppState.validCredentials = {
+                    username: 'FLORDARK2708',
+                    password: 'B0T_4CC3SS'
+                };
+            }
+        }
+
+        function checkLockoutStatus() {
+            const storedLockout = localStorage.getItem('flordark_lockout');
+            
+            if (storedLockout) {
+                const lockoutData = JSON.parse(storedLockout);
+                const now = Date.now();
+                
+                if (lockoutData.until > now) {
+                    AppState.isLocked = true;
+                    AppState.lockoutUntil = lockoutData.until;
+                    startLockoutTimer();
+                    return;
+                } else {
+                    localStorage.removeItem('flordark_lockout');
+                    localStorage.removeItem('flordark_attempts');
+                }
+            }
+            
+            const storedAttempts = localStorage.getItem('flordark_attempts');
+            if (storedAttempts) {
+                AppState.loginAttempts = parseInt(storedAttempts);
+                updateAttemptDisplay();
+            }
+        }
+
+        function validateCredentials(username, password) {
+            if (!AppState.validCredentials) return false;
+            
+            return username === AppState.validCredentials.username && 
+                   password === AppState.validCredentials.password;
+        }
+
+        function handleLoginAttempt(username, password) {
+            if (AppState.isLocked) {
+                showError("Tunggu dulu!");
+                return;
+            }
+            
+            if (validateCredentials(username, password)) {
+                handleSuccessfulLogin();
+            } else {
+                handleFailedLogin();
+            }
+        }
+
+        function handleSuccessfulLogin() {
+            AppState.loginAttempts = 0;
+            localStorage.removeItem('flordark_attempts');
+            localStorage.removeItem('flordark_lockout');
+            
+            elements.successMessage.classList.add('show');
+            elements.errorMessage.classList.remove('show');
+            
+            elements.username.disabled = true;
+            elements.password.disabled = true;
+            elements.loginButton.disabled = true;
+            elements.loginButton.innerHTML = '<i class="fas fa-check"></i> BERHASIL';
+            elements.loginButton.style.background = 'linear-gradient(45deg, #33cc33, #2eb82e)';
+            
+            localStorage.setItem('flordark_authenticated', 'true');
+            localStorage.setItem('flordark_session', Date.now().toString());
+            
+            setTimeout(() => {
+                showDashboard();
+            }, 1500);
+        }
+
+        function handleFailedLogin() {
+            AppState.loginAttempts++;
+            localStorage.setItem('flordark_attempts', AppState.loginAttempts.toString());
+            
+            updateAttemptDisplay();
+            showError(`Salah! (${AppState.loginAttempts}/3)`);
+            
+            elements.password.value = '';
+            elements.password.focus();
+            
+            if (AppState.loginAttempts >= AppState.maxLoginAttempts) {
+                activateLockout();
+            }
+        }
+
+        function activateLockout() {
+            AppState.isLocked = true;
+            const lockoutUntil = Date.now() + (AppState.lockoutTime * 1000);
+            AppState.lockoutUntil = lockoutUntil;
+            
+            localStorage.setItem('flordark_lockout', JSON.stringify({
+                until: lockoutUntil
+            }));
+            
+            elements.lockoutScreen.classList.add('active');
+            startLockoutTimer();
+            
+            elements.loginForm.style.opacity = '0.3';
+            elements.loginForm.style.pointerEvents = 'none';
+        }
+
+        function startLockoutTimer() {
+            if (!AppState.lockoutUntil) return;
+            
+            function updateTimer() {
+                const now = Date.now();
+                const remaining = Math.max(0, AppState.lockoutUntil - now);
+                const seconds = Math.ceil(remaining / 1000);
+                
+                elements.lockoutTimer.textContent = seconds;
+                
+                if (seconds > 0) {
+                    setTimeout(updateTimer, 1000);
+                } else {
+                    AppState.isLocked = false;
+                    AppState.loginAttempts = 0;
+                    elements.lockoutScreen.classList.remove('active');
+                    elements.loginForm.style.opacity = '1';
+                    elements.loginForm.style.pointerEvents = 'auto';
+                    
+                    localStorage.removeItem('flordark_lockout');
+                    localStorage.removeItem('flordark_attempts');
+                    
+                    updateAttemptDisplay();
+                }
+            }
+            
+            updateTimer();
+        }
+
+        function updateAttemptDisplay() {
+            elements.attemptCount.textContent = AppState.loginAttempts;
+            
+            if (AppState.loginAttempts >= AppState.maxLoginAttempts - 1) {
+                elements.attemptCount.style.color = 'var(--error-red)';
+            } else if (AppState.loginAttempts > 0) {
+                elements.attemptCount.style.color = 'var(--primary-red)';
+            } else {
+                elements.attemptCount.style.color = 'var(--text-color)';
+            }
+        }
+
+        function showError(message) {
+            elements.errorMessage.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+            elements.errorMessage.classList.add('show');
+            
+            elements.loginForm.style.animation = 'none';
+            setTimeout(() => {
+                elements.loginForm.style.animation = 'shake 0.5s ease';
+            }, 10);
+            
+            setTimeout(() => {
+                elements.errorMessage.classList.remove('show');
+            }, 3000);
+        }
+
+        // ===========================================
+        // DASHBOARD FUNCTIONS
+        // ===========================================
+        function showDashboard() {
+            elements.loginSection.style.display = 'none';
+            elements.dashboardSection.style.display = 'block';
+            initializeApp();
+        }
+
+        function showLogin() {
+            elements.dashboardSection.style.display = 'none';
+            elements.loginSection.style.display = 'block';
+            elements.loginSection.style.zIndex = '10';
+        }
+
+        function checkExpiration() {
+            const expiredDateStr = elements.infoExpired.textContent.trim();
+            const expiredDate = new Date(expiredDateStr);
+            expiredDate.setHours(23, 59, 59, 999);
+            
+            const currentDate = new Date();
+            
+            if (currentDate.getTime() > expiredDate.getTime()) {
+                AppState.isAccountExpired = true;
+                return true;
+            }
+            AppState.isAccountExpired = false;
+            return false;
+        }
+
+        function lockApp() {
+            document.querySelector('.main-app').style.display = 'none';
+            document.querySelector('.bottom-navbar').style.display = 'none';
+            
+            const appHeader = document.querySelector('.app-header');
+            if (appHeader) {
+                appHeader.style.justifyContent = 'center';
+                appHeader.innerHTML = `<span class="header-title" style="color: var(--primary-red);">Vaeltrix Apps - KUNCI</span>`;
+            }
+            
+            const modalContent = elements.customAlertDialog.querySelector('.custom-modal-content');
+            modalContent.innerHTML = `
+                <i class="fas fa-exclamation-circle modal-icon error" style="color: var(--primary-red); font-size: 3rem; margin-bottom: 15px;"></i>
+                <h3 class="modal-title" style="color: var(--primary-red);">AKUN EXPIRED!</h3>
+                <p class="modal-message" style="margin-bottom: 20px;">
+                    Aplikasi tidak dapat digunakan karena masa berlaku akun Anda telah habis.<br>
+                    Expired: **${elements.infoExpired.textContent.trim()}**
+                </p>
+                <div class="modal-buttons"> 
+                    <button class="modal-btn primary" disabled style="opacity: 0.5; cursor: default;">PERPANJANGAN</button>
+                </div>
+            `;
+            elements.customAlertDialog.style.display = 'flex';
+            
+            elements.customAlertDialog.onclick = function(event) { event.stopPropagation(); };
+        }
+
+        function checkToolAccess(role) {
+            const allowedRoles = ['owner', 'resseler'];
+            return allowedRoles.includes(role.toLowerCase());
+        }
+        
+        function changeView(clickedItem) {
+            if (AppState.isAccountExpired) {
+                showAlert("Aplikasi tidak dapat diakses karena akun sudah expired.", "AKUN EXPIRED", "error", "fas fa-lock");
+                return;
+            }
+            
+            const targetViewId = clickedItem.getAttribute('data-view');
+
+            if (targetViewId === 'toolsView') {
+                if (!checkToolAccess(AppState.userRole)) {
+                    showAlert(
+                        "Menu ini hanya bisa diakses Oleh OWNER/RESSELER",
+                        "Akses Ditolak", 
+                        "error", 
+                        "fas fa-ban"
+                    );
+                    return; 
+                }
+            }
+
+            for (const id in elements.views) {
+                if(elements.views[id]) elements.views[id].classList.remove('active');
+            }
+            
+            if (elements.views[targetViewId]) {
+                elements.views[targetViewId].classList.add('active');
+            }
+
+            elements.navItems.forEach(item => item.classList.remove('active'));
+            const navTarget = document.querySelector(`.bottom-navbar .nav-item[data-view="${targetViewId}"]`);
+            if(navTarget) navTarget.classList.add('active');
+
+            document.querySelectorAll('.drawer-item').forEach(item => item.classList.remove('active'));
+            const drawerTarget = document.querySelector(`.drawer-item[data-view="${targetViewId}"]`);
+            if(drawerTarget) drawerTarget.classList.add('active');
+            
+            AppState.currentView = targetViewId;
+        }
+        
+        function openDrawer() {
+            if (AppState.isAccountExpired) {
+                showAlert("Aksi dibatalkan. Akun Anda telah expired.", "AKUN EXPIRED", "error", "fas fa-lock");
+                return;
+            }
+            elements.drawerOverlay.style.display = 'block';
+            setTimeout(() => {
+                elements.drawerOverlay.classList.add('active');
+                elements.drawerMenu.classList.add('open');
+            }, 10);
+        }
+
+        function closeDrawer() {
+            if (AppState.isAccountExpired) return;
+            elements.drawerOverlay.classList.remove('active');
+            elements.drawerMenu.classList.remove('open');
+            setTimeout(() => {
+                elements.drawerOverlay.style.display = 'none';
+            }, 300);
+        }
+
+        function handleLogout() {
+            if (AppState.isAccountExpired) {
+                showAlert("Aksi dibatalkan. Akun Anda telah expired.", "AKUN EXPIRED", "error", "fas fa-lock");
+                return;
+            }
+            showConfirm("Apakah Anda yakin ingin keluar dari aplikasi?", (isConfirmed) => {
+                if (isConfirmed) {
+                    localStorage.clear();
+                    showLogin();
+                } else {
+                    showAlert("Logout dibatalkan.", "Dibatalkan", "info", "fas fa-info-circle");
+                }
+            });
+        }
+
+        function showAccountInfo() {
+            if (AppState.isAccountExpired) {
+                showAlert("Aksi dibatalkan. Akun Anda telah expired.", "AKUN EXPIRED", "error", "fas fa-lock");
+                return;
+            }
+            const modalContent = elements.accountInfoModal.querySelector('.custom-modal-content');
+            const username = elements.infoUsername.textContent;
+            const expired = elements.infoExpired.textContent;
+            const role = elements.infoRole.textContent;
+            const bugSent = elements.infoBugSent.textContent;
+            const senderCount = (AppState.senderData && AppState.senderData.expiryTime > Date.now()) ? AppState.maxSenderCount : 0;
+            
+            modalContent.innerHTML = `
+                <h3 class="modal-title"><i class="fas fa-user-circle"></i> Account info</h3>
+                <div class="info-row"><i class="fas fa-user info-icon"></i><span class="info-label">User:</span><span class="info-value">${username}</span></div>
+                <div class="info-row"><i class="fas fa-calendar-alt info-icon"></i><span class="info-label">Expired:</span><span class="info-value ${AppState.isAccountExpired ? 'expired' : ''}">${expired}</span></div>
+                <div class="info-row"><i class="fas fa-shield-alt info-icon"></i><span class="info-label">Role:</span><span class="info-value role">${role}</span></div>
+                <div class="info-row"><i class="fas fa-paper-plane info-icon"></i><span class="info-label">Bug Sent:</span><span class="info-value">${bugSent}</span></div>
+                <div class="info-row"><i class="fas fa-hdd info-icon"></i><span class="info-label">Sender:</span><span class="info-value">${senderCount} / 1</span></div>
+                <div class="modal-buttons" style="margin-top: 20px;"><button class="modal-btn primary" onclick="closeModal('accountInfoModal')">OK</button></div>
+            `;
+            elements.accountInfoModal.style.display = 'flex';
+        }
+
+        function showBugSelectionModal() {
+            if (AppState.isAccountExpired) {
+                showAlert("Aksi dibatalkan. Akun Anda telah expired.", "AKUN EXPIRED", "error", "fas fa-lock");
+                return;
+            }
+            elements.bugOptionsContainerModal.innerHTML = '';
+            
+            BUG_OPTIONS.forEach(bug => {
+                const item = document.createElement('div');
+                item.className = 'modal-bug-item';
+                item.innerHTML = `<i class="${bug.icon}"></i> <span>${bug.name}</span>`;
+                item.onclick = () => selectBug(bug.name);
+                elements.bugOptionsContainerModal.appendChild(item);
+            });
+
+            elements.bugSelectionModal.style.display = 'flex';
+        }
+
+        function selectBug(bugName) {
+            elements.selectedBugName.textContent = bugName;
+            closeModal('bugSelectionModal');
+        }
+        
+        function updateBugCounterDisplay() {
+            if (elements.infoBugSent) elements.infoBugSent.textContent = AppState.bugSendCount;
+
+            if (AppState.cooldownEndTime && AppState.cooldownEndTime < Date.now()) {
+                AppState.cooldownEndTime = null;
+                localStorage.removeItem('cooldownEndTime');
+            }
+        }
+
+        function confirmAndSendBug() {
+            if (AppState.isAccountExpired) {
+                showAlert("Pengiriman bug dibatalkan. Akun Anda telah expired.", "AKUN EXPIRED", "error", "fas fa-lock");
+                return;
+            }
+
+            const targetNumber = elements.targetNumberInput.value.trim();
+            const selectedBug = elements.selectedBugName.textContent;
+            
+            if (!AppState.senderData || AppState.senderData.expiryTime <= Date.now()) {
+                showAlert(
+                    "Error: Tidak ada Sender aktif. Harap tambahkan Sender di menu Tools.", 
+                    "Error Sender", 
+                    "error", 
+                    "fas fa-exclamation-triangle"
+                );
+                return;
+            }
+
+            if (targetNumber === '') {
+                showAlert("Harap masukkan Nomor Target (tidak boleh kosong)!", "Input Error", "error", "fas fa-exclamation-triangle");
+                return;
+            }
+            
+            const strictNumberRegex = /^[0-9]+$/; 
+            if (!strictNumberRegex.test(targetNumber)) {
+                showAlert("Tolong gunakan nomor yang valid (hanya angka).", "Input Error", "error", "fas fa-exclamation-triangle");
+                return;
+            }
+            
+            if (AppState.cooldownEndTime && AppState.cooldownEndTime > Date.now()) {
+                const remainingSeconds = Math.ceil((AppState.cooldownEndTime - Date.now()) / 1000);
+                showAlert(
+                    `Anda telah mencapai batas pengiriman (${AppState.maxBugPerCooldown}x). Cooldown tersisa ${remainingSeconds} detik!`, 
+                    "Cooldown Aktif", 
+                    "error", 
+                    "fas fa-hourglass-half"
+                );
+                return;
+            }
+
+            const actionMessage = `Apakah Anda yakin ingin mengirim **${selectedBug}** ke **${targetNumber}** menggunakan Sender **${AppState.senderData.number}**?`;
+
+            showConfirm(actionMessage, (isConfirmed) => {
+                if (isConfirmed) {
+                    const successMessage = `✅ Bug Sent to ${targetNumber} Successfully by Sender ${AppState.senderData.number}`;
+                    showAlert(successMessage, "Bug Terkirim", "success", "fas fa-check-circle");
+                    
+                    AppState.bugSendCount++;
+                    localStorage.setItem('bugSendCount', AppState.bugSendCount);
+                    
+                    AppState.internalCooldownCount++;
+                    localStorage.setItem('internalCooldownCount', AppState.internalCooldownCount);
+                    
+                    updateBugCounterDisplay();
+                    
+                    if (AppState.internalCooldownCount >= AppState.maxBugPerCooldown) {
+                        AppState.cooldownEndTime = Date.now() + (AppState.cooldownTimeSeconds * 1000); 
+                        localStorage.setItem('cooldownEndTime', AppState.cooldownEndTime);
+                        
+                        AppState.internalCooldownCount = 0; 
+                        localStorage.setItem('internalCooldownCount', AppState.internalCooldownCount);
+                        
+                        showAlert(
+                            `Batas pengiriman telah tercapai. Cooldown ${AppState.cooldownTimeSeconds} detik dimulai!`, 
+                            "Cooldown Aktif", 
+                            "error", 
+                            "fas fa-hourglass-half"
+                        );
+                    }
+                } else {
+                    showAlert("Pengiriman bug dibatalkan.", "Dibatalkan", "info", "fas fa-info-circle");
+                }
+            });
+        }
+
+        function formatTimeRemaining(expiryTime) {
+            const ms = expiryTime - Date.now();
+            if (ms <= 0) return "Expired";
+            
+            const hours = Math.floor(ms / (1000 * 60 * 60));
+            const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((ms % (1000 * 60)) / 1000);
+            
+            if (hours > 0) {
+                return `${hours}j ${minutes}m`;
+            } else if (minutes > 0) {
+                return `${minutes}m ${seconds}d`;
+            } else {
+                return `${seconds}d`;
+            }
+        }
+        
+        function updateSenderDisplay() {
+            if (elements.infoSenderCount) {
+                elements.infoSenderCount.textContent = AppState.senderData ? AppState.maxSenderCount : 0;
+            }
+
+            if (elements.senderListContainer) {
+                elements.senderListContainer.innerHTML = '';
+                
+                if (!AppState.senderData) {
+                    elements.senderListContainer.innerHTML = `
+                        <div class="account-info-card">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span class="label" style="width: auto;">Belum Ada Sender</span>
+                            <span class="value" style="color: var(--primary-red);">Tambahkan Sender</span>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (AppState.senderData.expiryTime <= Date.now()) {
+                    localStorage.setItem('lastExpiredSenderNumber', AppState.senderData.number);
+                    AppState.senderData = null;
+                    localStorage.removeItem('senderData');
+                    updateSenderDisplay();
+                    return;
+                }
+                
+                const timeRemaining = formatTimeRemaining(AppState.senderData.expiryTime);
+                
+                const card = document.createElement('div');
+                card.className = 'account-info-card';
+                card.innerHTML = `
+                    <i class="fas fa-mobile-alt"></i>
+                    <span class="label">Sender Aktif:</span>
+                    <span class="value" style="font-size: 0.9rem;">${AppState.senderData.number}</span>
+                    <i class="fas fa-trash" style="color: var(--primary-red); margin-left: 15px; cursor: pointer;" onclick="removeSenderNumber('${AppState.senderData.number}')"></i>
+                    
+                    <div style="flex: 1; text-align: right; margin-left: 10px;">
+                        <span class="value expiry-time">${timeRemaining}</span>
+                    </div>
+                `;
+                elements.senderListContainer.appendChild(card);
+            }
+        }
+        
+        function removeSenderNumber(numberToRemove) {
+            if (AppState.isAccountExpired) {
+                showAlert("Aksi dibatalkan. Akun Anda telah expired.", "AKUN EXPIRED", "error", "fas fa-lock");
+                return;
+            }
+            showConfirm(`Apakah Anda yakin ingin menghapus Sender ${numberToRemove}? Penghapusan Sender akan memicu simulasi status "logout/kenon" jika nomor ini diinput kembali.`, (isConfirmed) => {
+                if (isConfirmed) {
+                    if (AppState.senderData && AppState.senderData.number === numberToRemove) {
+                        localStorage.setItem('lastExpiredSenderNumber', numberToRemove);
+                        AppState.senderData = null;
+                        localStorage.removeItem('senderData');
+                        showAlert(`Nomor Sender ${numberToRemove} telah dihapus.`, "Sender Dihapus", "success", "fas fa-trash-alt");
+                    } else {
+                        showAlert(`Nomor Sender ${numberToRemove} tidak ditemukan.`, "Error", "error", "fas fa-exclamation-triangle");
+                    }
+                }
+            });
+        }
+        
+        function addSenderNumber() {
+            if (AppState.isAccountExpired) {
+                showAlert("Aksi dibatalkan. Akun Anda telah expired.", "AKUN EXPIRED", "error", "fas fa-lock");
+                return;
+            }
+            
+            const input = document.getElementById('newSenderNumber');
+            const newNumber = input.value.trim();
+
+            if (newNumber === '') {
+                showAlert("Nomor Sender tidak boleh kosong!", "Input Error", "error", "fas fa-exclamation-triangle");
+                return;
+            }
+            
+            const strictNumberRegex = /^[0-9]+$/; 
+            if (!strictNumberRegex.test(newNumber)) {
+                showAlert("Tolong gunakan nomor yang valid (hanya angka) untuk Sender.", "Input Error", "error", "fas fa-exclamation-triangle");
+                return;
+            }
+            
+            if (AppState.senderData && AppState.senderData.expiryTime > Date.now()) {
+                showAlert(
+                    `Gagal: Anda sudah memiliki Sender aktif (${AppState.senderData.number}). Batas maksimal adalah 1. Harap hapus Sender yang ada terlebih dahulu.`, 
+                    "Batas Tercapai", 
+                    "error", 
+                    "fas fa-ban"
+                );
+                return;
+            }
+            
+            const lastExpiredSenderNumber = localStorage.getItem('lastExpiredSenderNumber');
+
+            if (newNumber === lastExpiredSenderNumber) {
+                localStorage.removeItem('lastExpiredSenderNumber');
+                showAlert(
+                    "Gagal: Nomor ini sudah logout atau kenon. Silakan gunakan nomor lain.", 
+                    "Analisis: Nomor Bermasalah", 
+                    "error", 
+                    "fas fa-exclamation-triangle"
+                );
+                return; 
+            }
+            
+            const expiryTime = Date.now() + AppState.senderLifetimeMs;
+            
+            AppState.senderData = {
+                number: newNumber,
+                expiryTime: expiryTime
+            };
+            
+            localStorage.setItem('senderData', JSON.stringify(AppState.senderData));
+            
+            input.value = '';
+            
+            showAlert(
+                `Nomor Sender ${newNumber} berhasil ditambahkan dan aktif selama 24 jam.`, 
+                "Analisis: Diterima", 
+                "success", 
+                "fas fa-check-circle"
+            );
+            
+            localStorage.removeItem('lastExpiredSenderNumber');
+            updateSenderDisplay();
+        }
+
+        function initializeApp() {
+            if (checkExpiration()) {
+                lockApp();
+                return;
+            }
+            
+            const storedBugCount = localStorage.getItem('bugSendCount');
+            const storedCooldownCount = localStorage.getItem('internalCooldownCount');
+            const storedCooldownTime = localStorage.getItem('cooldownEndTime');
+            
+            if (storedBugCount !== null) {
+                AppState.bugSendCount = parseInt(storedBugCount);
+            }
+            if (storedCooldownCount !== null) {
+                AppState.internalCooldownCount = parseInt(storedCooldownCount);
+            }
+            
+            if (storedCooldownTime !== null) {
+                AppState.cooldownEndTime = parseInt(storedCooldownTime);
+            }
+            
+            const storedData = localStorage.getItem('senderData');
+            if (storedData) {
+                try {
+                    const data = JSON.parse(storedData);
+                    if (data.expiryTime > Date.now()) {
+                        AppState.senderData = data;
+                    } else {
+                        localStorage.setItem('lastExpiredSenderNumber', data.number);
+                        localStorage.removeItem('senderData');
+                        AppState.senderData = null;
+                    }
+                } catch (e) {
+                    console.error("Failed to parse sender data:", e);
+                    localStorage.removeItem('senderData');
+                }
+            }
+
+            if (elements.infoRole) {
+                AppState.userRole = elements.infoRole.textContent.toLowerCase().trim();
+            }
+
+            const initialView = 'walletView';
+            if (elements.views[initialView]) elements.views[initialView].classList.add('active'); 
+            
+            const navTarget = document.querySelector('.bottom-navbar .nav-item[data-view="walletView"]');
+            if(navTarget) navTarget.classList.add('active');
+            
+            const drawerTarget = document.querySelector('.drawer-item[data-view="walletView"]');
+            if(drawerTarget) drawerTarget.classList.add('active');
+            
+            elements.drawerOverlay.addEventListener('click', closeDrawer);
+            
+            if (BUG_OPTIONS.length > 0) {
+                elements.selectedBugName.textContent = BUG_OPTIONS[0].name;
+            }
+
+            const music = document.getElementById('music');
+            const bars = document.querySelectorAll('.music-wave span');
+            
+            if (music) {
+                music.addEventListener('play', () => {
+                    bars.forEach((bar, i) => {
+                        bar.style.animationPlayState = 'running';
+                        bar.style.animationDelay = `${i * 0.2}s`;
+                    });
+                });
+
+                music.addEventListener('pause', () => {
+                    bars.forEach(bar => bar.style.animationPlayState = 'paused');
+                });
+            }
+
+            updateBugCounterDisplay();
+            updateSenderDisplay();
+        }
+
+        // ===========================================
+        // EVENT LISTENERS
+        // ===========================================
+        elements.loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = elements.username.value.trim();
+            const password = elements.password.value.trim();
+            
+            if (!username || !password) {
+                showError("Isi dulu bang!");
+                return;
+            }
+            
+            elements.loginButton.disabled = true;
+            setTimeout(() => {
+                elements.loginButton.disabled = false;
+            }, 1000);
+            
+            handleLoginAttempt(username, password);
+        });
+
+        elements.username.addEventListener('input', function() {
+            const indicator = this.parentElement.querySelector('.validation-indicator');
+            if (this.value) {
+                indicator.innerHTML = '<i class="fas fa-exclamation-circle"></i> Menunggu...';
+            } else {
+                indicator.innerHTML = '<i class="fas fa-times-circle"></i> Input harus tepat';
+            }
+        });
+
+        elements.password.addEventListener('input', function() {
+            const indicator = this.parentElement.querySelector('.validation-indicator');
+            if (this.value) {
+                indicator.innerHTML = '<i class="fas fa-exclamation-circle"></i> Menunggu...';
+            } else {
+                indicator.innerHTML = '<i class="fas fa-times-circle"></i> Input harus tepat';
+            }
+        });
+
+        elements.telegramButton.addEventListener('touchstart', function() {
+            this.style.transform = 'scale(0.98)';
+        });
+
+        elements.telegramButton.addEventListener('touchend', function() {
+            this.style.transform = 'scale(1)';
+        });
+
+        elements.loginButton.addEventListener('touchstart', function() {
+            this.style.transform = 'scale(0.98)';
+        });
+
+        elements.loginButton.addEventListener('touchend', function() {
+            this.style.transform = 'scale(1)';
+        });
+
+        document.addEventListener('touchstart', function(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        // ===========================================
+        // INITIALIZATION
+        // ===========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            if (isMobile && window.screen.orientation) {
+                window.screen.orientation.lock('portrait').catch(() => {});
+            }
+            
+            simulateLoading();
+            
+            console.log('📱 Mobile:', isMobile);
+            console.log('🍎 iOS:', isIOS);
+            console.log('🚀 Flordark Login & Dashboard Ready');
+        });
+
+        // ===========================================
+        // GLOBAL EXPORTS
+        // ===========================================
+        window.flordarkLogin = {
+            openTelegram,
+            setCredentials: function(user, pass) {
+                AppState.validCredentials = { username: user, password: pass };
+                elements.username.value = user;
+                elements.password.value = pass;
+                console.log('✅ Set:', user);
+            },
+            testLogin: function() {
+                handleLoginAttempt(elements.username.value, elements.password.value);
+            },
+            reset: function() {
+                localStorage.clear();
+                location.reload();
+            },
+            showDashboard,
+            showLogin
+        };
+    </script>
+</body>
+</html>
